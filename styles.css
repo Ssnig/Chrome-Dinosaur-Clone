@@ -1,0 +1,644 @@
+:root {
+  --sky-day: linear-gradient(180deg, #54c3ff 0%, #9ae2ff 40%, #ffffff 100%);
+  --sky-night: linear-gradient(180deg, #090b33 0%, #0d1b52 50%, #1a275f 100%);
+  --ground-day: #e9e0c1;
+  --ground-night: #2a2540;
+  --text-day: #142039;
+  --text-night: #dee9ff;
+  --accent: #ff6b6b;
+  --accent-glow: rgba(255, 107, 107, 0.45);
+  --terrain-far-day: linear-gradient(180deg, rgba(120, 180, 230, 0.7) 0%, rgba(120, 180, 230, 0) 70%);
+  --terrain-far-night: linear-gradient(180deg, rgba(46, 76, 147, 0.65) 0%, rgba(46, 76, 147, 0) 70%);
+  --terrain-mid-day: linear-gradient(180deg, rgba(139, 197, 85, 0.8) 0%, rgba(139, 197, 85, 0) 90%);
+  --terrain-mid-night: linear-gradient(180deg, rgba(55, 109, 58, 0.75) 0%, rgba(55, 109, 58, 0) 90%);
+  --terrain-near-day: linear-gradient(180deg, rgba(227, 185, 95, 0.85) 0%, rgba(227, 185, 95, 0) 100%);
+  --terrain-near-night: linear-gradient(180deg, rgba(81, 64, 121, 0.8) 0%, rgba(81, 64, 121, 0) 100%);
+  --cloud-color: rgba(255, 255, 255, 0.85);
+  --cloud-night: rgba(222, 233, 255, 0.18);
+  --player-body: #222831;
+  --player-highlight: #ff99c8;
+  --player-leg: #393f4d;
+  --obstacle-ground: #3c3a32;
+  --obstacle-flying: #7fffd4;
+  --obstacle-flying-glow: rgba(127, 255, 212, 0.35);
+  --game-max-width: min(90vw, 960px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Share Tech Mono", monospace;
+  color: var(--text-day);
+  background: radial-gradient(circle at top, rgba(255, 255, 255, 0.55), rgba(200, 228, 255, 0.2) 60%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+}
+
+body.is-night {
+  color: var(--text-night);
+  background: radial-gradient(circle at 20% 20%, rgba(71, 81, 128, 0.45), rgba(4, 8, 26, 0.9) 70%);
+}
+
+.page {
+  width: 100%;
+  max-width: var(--game-max-width);
+  padding: clamp(12px, 3vw, 24px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 3vw, 24px);
+}
+
+.hud,
+.info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.scoreboard {
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.55);
+  color: inherit;
+  min-width: 180px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+body.is-night .scoreboard {
+  background: rgba(18, 24, 53, 0.65);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+.scoreboard .label {
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.scoreboard .value {
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
+  letter-spacing: 0.2em;
+}
+
+.mode-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mode-toggle button {
+  position: relative;
+  width: 60px;
+  height: 32px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.4));
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.2s ease;
+}
+
+body.is-night .mode-toggle button {
+  background: linear-gradient(135deg, rgba(38, 46, 94, 0.9), rgba(38, 46, 94, 0.4));
+}
+
+.mode-toggle button:active {
+  transform: scale(0.96);
+}
+
+.mode-icon {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.mode-icon--sun {
+  left: 8px;
+  background: radial-gradient(circle at 30% 30%, #fff5b7 0%, #ffc947 45%, #ff914d 60%);
+  box-shadow: 0 0 12px rgba(255, 200, 71, 0.6);
+}
+
+.mode-icon--moon {
+  right: 8px;
+  background: radial-gradient(circle, #bcc6ff 0%, #8093f1 55%, #3b4cca 80%);
+  box-shadow: 0 0 12px rgba(128, 147, 241, 0.5);
+  opacity: 0;
+}
+
+body.is-night .mode-icon--sun {
+  opacity: 0;
+  transform: translate(-6px, -50%) scale(0.8);
+}
+
+body.is-night .mode-icon--moon {
+  opacity: 1;
+  transform: translate(6px, -50%) scale(1.05);
+}
+
+.mode-label {
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.game-area {
+  position: relative;
+  overflow: hidden;
+  border-radius: clamp(16px, 4vw, 24px);
+  min-height: clamp(320px, 55vh, 520px);
+  background: var(--sky-day);
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 20px 32px rgba(0, 0, 0, 0.12);
+}
+
+body.is-night .game-area {
+  background: var(--sky-night);
+  border-color: rgba(33, 42, 85, 0.7);
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.sun,
+.moon {
+  position: absolute;
+  width: clamp(48px, 10vw, 80px);
+  height: clamp(48px, 10vw, 80px);
+  border-radius: 50%;
+  top: clamp(12px, 6vw, 32px);
+  right: clamp(12px, 6vw, 32px);
+  transition: opacity 0.4s ease;
+}
+
+.sun {
+  background: radial-gradient(circle at 35% 30%, #fff5d7, #ffd36b 55%, #ff9248 85%);
+  box-shadow: 0 0 25px rgba(255, 210, 107, 0.8);
+}
+
+.moon {
+  background: radial-gradient(circle at 60% 25%, #f4f7ff 0%, #cdd6ff 45%, #8fa4ff 70%);
+  box-shadow: 0 0 25px rgba(143, 164, 255, 0.8);
+  opacity: 0;
+}
+
+body.is-night .sun {
+  opacity: 0;
+}
+
+body.is-night .moon {
+  opacity: 1;
+}
+
+.cloud {
+  position: absolute;
+  top: clamp(32px, 18vh, 86px);
+  width: clamp(120px, 20vw, 230px);
+  height: clamp(36px, 6vw, 72px);
+  background: var(--cloud-color);
+  border-radius: 999px;
+  filter: blur(0.2px);
+  opacity: 0.8;
+}
+
+body.is-night .cloud {
+  background: var(--cloud-night);
+  opacity: 0.4;
+}
+
+.cloud::before,
+.cloud::after {
+  content: "";
+  position: absolute;
+  background: inherit;
+  border-radius: 999px;
+}
+
+.cloud::before {
+  width: 60%;
+  height: 120%;
+  left: -18%;
+  top: -20%;
+}
+
+.cloud::after {
+  width: 45%;
+  height: 90%;
+  right: -20%;
+  top: -10%;
+}
+
+.cloud--one {
+  left: 12%;
+}
+
+.cloud--two {
+  left: 46%;
+  top: clamp(12px, 12vh, 48px);
+}
+
+.cloud--three {
+  left: 70%;
+  top: clamp(20px, 10vh, 64px);
+}
+
+.terrain {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(80px, 15vh, 140px);
+  height: clamp(90px, 15vh, 150px);
+  background-repeat: repeat-x;
+  background-position: 0 100%;
+  background-size: clamp(400px, 60vw, 800px) 100%;
+  opacity: 0.9;
+}
+
+.terrain--far {
+  background-image: var(--terrain-far-day);
+  bottom: clamp(120px, 22vh, 180px);
+}
+
+.terrain--mid {
+  background-image: var(--terrain-mid-day);
+  bottom: clamp(100px, 19vh, 160px);
+}
+
+.terrain--near {
+  background-image: var(--terrain-near-day);
+  bottom: clamp(86px, 16vh, 140px);
+}
+
+body.is-night .terrain--far {
+  background-image: var(--terrain-far-night);
+}
+
+body.is-night .terrain--mid {
+  background-image: var(--terrain-mid-night);
+}
+
+body.is-night .terrain--near {
+  background-image: var(--terrain-near-night);
+}
+
+.ground-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(56px, 12vh, 100px);
+  height: clamp(56px, 12vh, 96px);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(0, 0, 0, 0.05) 2%, var(--ground-day) 100%);
+}
+
+body.is-night .ground-line {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.2) 2%, var(--ground-night) 100%);
+}
+
+.player {
+  position: absolute;
+  left: clamp(10%, 9vw, 18%);
+  bottom: clamp(60px, 12vh, 96px);
+  width: clamp(60px, 9vw, 92px);
+  height: clamp(64px, 13vw, 110px);
+  transform-origin: bottom center;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 4;
+}
+
+.penguin {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.penguin__shadow {
+  position: absolute;
+  bottom: -12%;
+  width: 70%;
+  height: 22%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0));
+  transform: translateY(4px);
+  filter: blur(6px);
+  opacity: 0.7;
+}
+
+.penguin__body {
+  position: relative;
+  width: 72%;
+  height: 78%;
+  background: linear-gradient(135deg, #1d2735 10%, #0e141d 90%);
+  border-radius: 45% 45% 32% 32% / 55% 55% 28% 28%;
+  box-shadow: inset -6px -8px 18px rgba(0, 0, 0, 0.45), inset 4px 6px 14px rgba(255, 255, 255, 0.08);
+  z-index: 2;
+}
+
+.penguin__belly {
+  position: absolute;
+  inset: 12% 16% 12% 16%;
+  background: radial-gradient(circle at 50% 40%, #fffdf7 0%, #fff3d7 75%, rgba(255, 236, 201, 0.6) 100%);
+  border-radius: 45% 45% 38% 38%;
+  box-shadow: inset 0 0 16px rgba(255, 255, 255, 0.45);
+}
+
+.penguin__face {
+  position: absolute;
+  top: -8%;
+  left: 50%;
+  width: 60%;
+  height: 46%;
+  transform: translateX(-50%);
+  border-radius: 48% 48% 30% 30%;
+  background: linear-gradient(145deg, #10151d 0%, #18212d 70%, rgba(12, 18, 26, 0.7) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12%;
+}
+
+.penguin__eye {
+  position: relative;
+  width: 24%;
+  height: 54%;
+  background: radial-gradient(circle at 30% 35%, #ffffff 0%, #bdc9ff 80%);
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.45);
+  overflow: hidden;
+}
+
+.penguin__eye::after {
+  content: "";
+  position: absolute;
+  top: 48%;
+  left: 46%;
+  width: 42%;
+  height: 42%;
+  background: radial-gradient(circle, #061127 0%, #13203a 55%, #000814 100%);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.penguin__eye::before {
+  content: "";
+  position: absolute;
+  top: 28%;
+  left: 32%;
+  width: 25%;
+  height: 25%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.penguin__beak {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32%;
+  height: 28%;
+  background: linear-gradient(145deg, #f6a72d, #f86f1c);
+  clip-path: polygon(50% 100%, 0 0, 100% 0);
+  box-shadow: 0 4px 8px rgba(248, 111, 28, 0.45);
+}
+
+.penguin__wing {
+  position: absolute;
+  bottom: 28%;
+  width: 28%;
+  height: 44%;
+  background: linear-gradient(135deg, #111924, #04080e);
+  border-radius: 60% 40% 60% 40%;
+  transform-origin: top center;
+  z-index: 1;
+  box-shadow: inset -4px -6px 12px rgba(0, 0, 0, 0.5);
+}
+
+.penguin__wing--left {
+  left: 4%;
+  transform: rotate(-4deg);
+}
+
+.penguin__wing--right {
+  right: 4%;
+  transform: rotate(6deg);
+}
+
+.penguin__foot {
+  position: absolute;
+  bottom: -4%;
+  width: 28%;
+  height: 22%;
+  background: linear-gradient(135deg, #fdb953, #f68021);
+  border-radius: 50% 50% 40% 40%;
+  transform-origin: top center;
+  box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.25);
+  z-index: 3;
+}
+
+.penguin__foot::after {
+  content: "";
+  position: absolute;
+  bottom: 6%;
+  left: 10%;
+  right: 10%;
+  height: 55%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  border-radius: inherit;
+  opacity: 0.35;
+}
+
+.penguin__foot--left {
+  left: 18%;
+}
+
+.penguin__foot--right {
+  right: 18%;
+}
+
+.obstacle-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.obstacle {
+  position: absolute;
+  bottom: clamp(56px, 12vh, 96px);
+  background: var(--obstacle-ground);
+  border-radius: 28% 28% 12% 12% / 55% 55% 18% 18%;
+  border: 2px solid rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.25);
+  width: clamp(38px, 6vw, 54px);
+  height: clamp(48px, 8vw, 72px);
+}
+
+.obstacle::after {
+  content: "";
+  position: absolute;
+  bottom: -18%;
+  left: 10%;
+  right: 10%;
+  height: 18%;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 50%;
+  filter: blur(6px);
+  opacity: 0.6;
+}
+
+.obstacle--tall {
+  height: clamp(64px, 11vw, 98px);
+}
+
+.obstacle--flying {
+  width: clamp(44px, 7vw, 68px);
+  height: clamp(34px, 6vw, 52px);
+  background: rgba(16, 20, 40, 0.86);
+  border-radius: 42% 42% 40% 40%;
+  border: 2px solid rgba(127, 255, 212, 0.65);
+  box-shadow: 0 0 18px var(--obstacle-flying-glow), inset 0 0 14px rgba(127, 255, 212, 0.55);
+  bottom: initial;
+}
+
+.obstacle--flying::after {
+  display: none;
+}
+
+.obstacle__eye {
+  position: absolute;
+  top: 32%;
+  right: 14%;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #feffdf 0%, #f0ff72 40%, #f1c93b 70%);
+  box-shadow: 0 0 12px rgba(240, 255, 114, 0.7);
+}
+
+.message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.32));
+  color: var(--text-day);
+  text-align: center;
+  padding: 24px;
+  z-index: 5;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+body.is-night .message {
+  background: linear-gradient(180deg, rgba(12, 16, 40, 0.72), rgba(12, 16, 40, 0.32));
+  color: var(--text-night);
+}
+
+.message.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.message__title {
+  font-size: clamp(1.1rem, 4vw, 1.6rem);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.message__subtitle {
+  font-size: clamp(0.85rem, 2.5vw, 1rem);
+  opacity: 0.7;
+}
+
+.info {
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.controls__title {
+  opacity: 0.7;
+}
+
+.controls__detail {
+  letter-spacing: 0.08em;
+}
+
+.restart-button {
+  border: none;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-family: inherit;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  background: linear-gradient(135deg, var(--accent), #ff3f6a);
+  color: #1a1a1a;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 10px 20px rgba(255, 63, 106, 0.35);
+}
+
+.restart-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px rgba(255, 63, 106, 0.45);
+}
+
+.restart-button:active {
+  transform: translateY(1px);
+  box-shadow: 0 8px 16px rgba(255, 63, 106, 0.3);
+}
+
+@media (max-width: 680px) {
+  .hud,
+  .info {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .mode-toggle {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .scoreboard {
+    width: 100%;
+  }
+
+  .game-area {
+    min-height: clamp(320px, 58vh, 420px);
+  }
+}
